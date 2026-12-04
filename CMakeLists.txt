@@ -13,13 +13,16 @@ endif()
 
 include(FetchContent)
 
-# ONNX Runtime
+# ONNX Runtime (from NuGet)
 FetchContent_Declare(
     onnxruntime
-    URL https://github.com/microsoft/onnxruntime/releases/download/v1.31.1/onnxruntime-linux-x64-1.31.1.tgz
+    URL https://www.nuget.org/api/v2/package/Microsoft.ML.OnnxRuntime/1.31.1
+    DOWNLOAD_NAME onnxruntime.zip
 )
 FetchContent_MakeAvailable(onnxruntime)
 set(ONNXRUNTIME_ROOT ${onnxruntime_SOURCE_DIR})
+set(ONNXRUNTIME_LIB ${ONNXRUNTIME_ROOT}/runtimes/linux-x64/native)
+file(CREATE_LINK libonnxruntime.so ${ONNXRUNTIME_LIB}/libonnxruntime.so.1 SYMBOLIC)
 
 # SentencePiece
 FetchContent_Declare(
@@ -28,7 +31,7 @@ FetchContent_Declare(
     GIT_TAG        v0.2.2
 )
 FetchContent_MakeAvailable(sentencepiece)
-set(CMAKE_BUILD_RPATH ${ONNXRUNTIME_ROOT}/lib)
+set(CMAKE_BUILD_RPATH ${ONNXRUNTIME_LIB})
 
 # nlohmann/json
 FetchContent_Declare(
@@ -46,12 +49,12 @@ add_library(semsearch_lib
 )
 target_include_directories(semsearch_lib PUBLIC
     src
-    ${ONNXRUNTIME_ROOT}/include
+    ${ONNXRUNTIME_ROOT}/build/native/include
     ${sentencepiece_SOURCE_DIR}/src
     ${sentencepiece_SOURCE_DIR}
 )
 target_link_libraries(semsearch_lib PUBLIC
-    ${ONNXRUNTIME_ROOT}/lib/libonnxruntime.so
+    ${ONNXRUNTIME_LIB}/libonnxruntime.so
     sentencepiece-static
     nlohmann_json::nlohmann_json
 )
